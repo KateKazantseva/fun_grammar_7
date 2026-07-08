@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Урок №6 (часть 2): Practice & Numbers 🎯</title>
+    <style>
+        :root {
+            --primary: #4A90E2;
+            --secondary: #F5A623;
+            --success: #7ED321;
+            --error: #E02020;
+            --bg: #F0F4F8;
+            --card-bg: #FFFFFF;
+            --text: #333333;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Arial Rounded MT Bold', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            background-image: radial-gradient(#E1E8ED 15%, transparent 16%), radial-gradient(#E1E8ED 15%, transparent 16%);
+            background-size: 60px 60px;
+            background-position: 0 0, 30px 30px;
+            padding: 20px;
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 700px;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 25px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .progress-container {
+            width: 100%;
+            background-color: #E0E0E0;
+            border-radius: 15px;
+            height: 18px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary), #FFD166);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 15px;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease;
+            flex: 1;
+            flex-direction: column;
+        }
+        .screen.active { display: flex; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1, h2 { text-align: center; color: var(--primary); margin-top: 0; }
+        .mascot { font-size: 4em; text-align: center; display: block; margin: 10px 0; animation: bounce 2s infinite; }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .emoji-3d {
+            font-size: 3.5em;
+            display: inline-block;
+            filter: drop-shadow(0 6px 0px rgba(0,0,0,0.15)) drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+            transition: transform 0.2s;
+        }
+        .emoji-3d:hover { transform: scale(1.15) rotate(-5deg); }
+
+        .emoji-3d-large {
+            font-size: 5em;
+            display: inline-block;
+            filter: drop-shadow(0 8px 0px rgba(0,0,0,0.15)) drop-shadow(0 3px 6px rgba(0,0,0,0.25));
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+
+        .part-label {
+            text-align: center;
+            background: linear-gradient(135deg, var(--secondary), #FFD166);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: inline-block;
+            align-self: center;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.1s;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), #357ABD);
+            color: white;
+            box-shadow: 0 4px 0 #2A5F8F;
+        }
+        .btn-primary:active { transform: translateY(4px); box-shadow: 0 0 0 #2A5F8F; }
+
+        .btn-option {
+            background: white;
+            border: 3px solid var(--primary);
+            color: var(--primary);
+            box-shadow: 0 4px 0 #D0E1F5;
+            margin: 8px 0;
+            padding: 12px;
+            font-size: 1.05em;
+        }
+        .btn-option:hover { background: #E3F2FD; }
+        .btn-option:active { transform: translateY(4px); box-shadow: none; }
+        .btn-option.correct { background: var(--success); border-color: var(--success); color: white; box-shadow: 0 4px 0 #5DA318; }
+        .btn-option.wrong { background: var(--error); border-color: var(--error); color: white; box-shadow: 0 4px 0 #B01919; animation: shake 0.5s; }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+
+        .task-container {
+            background: linear-gradient(135deg, #F8F9FA, #E8ECF0);
+            padding: 25px;
+            border-radius: 20px;
+            margin: 15px 0;
+            border: 3px dashed var(--primary);
+            text-align: center;
+        }
+
+        .task-emoji-circle {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #E3F2FD, #BBDEFB);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            border: 4px solid white;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+        .options-grid.three-col { grid-template-columns: repeat(3, 1fr); }
+        .options-grid .btn-option { margin: 0; }
+
+        .feedback-text {
+            text-align: center;
+            font-size: 1.3em;
+            min-height: 1.5em;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+        .feedback-correct { color: var(--success); }
+        .feedback-wrong { color: var(--error); }
+
+        .question-text {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 10px 0;
+        }
+
+        .number-display {
+            font-size: 4em;
+            font-weight: bold;
+            color: var(--secondary);
+            margin: 10px 0;
+        }
+
+        .build-sentence-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .word-group {
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            border: 2px solid #E9ECEF;
+        }
+
+        .word-group-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .word-options {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .word-option {
+            padding: 10px 20px;
+            background: white;
+            border: 3px solid var(--primary);
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .word-option:hover {
+            background: #E3F2FD;
+        }
+
+        .word-option.selected {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 3px 0 #2A5F8F;
+        }
+
+        .results-container { text-align: center; }
+        .score-big {
+            font-size: 4em;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 10px 0;
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+        }
+        .motivation-msg {
+            font-size: 1.3em;
+            margin-bottom: 25px;
+            color: var(--secondary);
+            font-weight: bold;
+        }
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        .results-table th, .results-table td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+        .results-table th { background: var(--primary); color: white; text-align: center; }
+        .results-table td:last-child { text-align: center; font-weight: bold; }
+        .results-table tr:last-child td { border-bottom: none; background: #F8F9FA; font-size: 1.1em; }
+
+        .btn-audio {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 1.3em;
+            cursor: pointer;
+            margin: 10px auto;
+            display: block;
+            transition: transform 0.1s;
+            box-shadow: 0 3px 0 #2A5F8F;
+        }
+        .btn-audio:active { transform: translateY(3px); box-shadow: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <!-- Экран 1: Приветствие -->
+    <div class="screen active" id="screen-1">
+        <span class="mascot">🦉</span>
+        <div class="part-label">Часть 2 из 2</div>
+        <h1>Продолжаем!</h1>
+        <p style="text-align: center; font-size: 1.2em;">Сейчас мы потренируемся задавать вопросы и считать предметы!</p>
+        <p style="text-align: center; font-size: 1.1em; color: #666;">Готов?</p>
+        <button class="btn btn-primary" onclick="nextScreen(2)">Поехали! 🚀</button>
+    </div>
+
+    <!-- Экран 2: Задание 1 - Выбери правильный ответ (с картинками) -->
+    <div class="screen" id="screen-2">
+        <h2>🎯 Задание 1: Выбери правильный ответ</h2>
+        <p style="text-align: center;">Посмотри на картинку и выбери правильный ответ</p>
+        
+        <div class="task-container">
+            <div class="task-emoji-circle" id="task1-emoji">
+                <span class="emoji-3d-large">🎒</span>
+            </div>
+            <button class="btn-audio" onclick="speakTask1Question()">🔊</button>
+            <div class="question-text" id="task1-question">What is it?</div>
+            
+            <div class="options-grid" id="task1-options"></div>
+            
+            <div class="feedback-text" id="task1-feedback"></div>
+        </div>
+        
+        <button class="btn btn-primary" id="task1-next-btn" style="display: none;" onclick="nextTask1()">Следующее ➡️</button>
+    </div>
+
+    <!-- Экран 3: Задание 2 - Выбери правильный ответ (2 варианта) -->
+    <div class="screen" id="screen-3">
+        <h2>🎯 Задание 2: Выбери правильный ответ</h2>
+        <p style="text-align: center;">Послушай вопрос и выбери правильный ответ</p>
+        
+        <div class="task-container">
+            <button class="btn-audio" onclick="speakTask2Question()">🔊</button>
+            <div class="question-text" id="task2-question">How are you?</div>
+            
+            <div class="options-grid">
+                <button class="btn-option" id="task2-btn-a" onclick="checkTask2('a')"></button>
+                <button class="btn-option" id="task2-btn-b" onclick="checkTask2('b')"></button>
+            </div>
+            
+            <div class="feedback-text" id="task2-feedback"></div>
+        </div>
+        
+        <button class="btn btn-primary" id="task2-next-btn" style="display: none;" onclick="nextTask2()">Следующее ➡️</button>
+    </div>
+
+    <!-- Экран 4: Задание 3 - Build Sentence -->
+    <div class="screen" id="screen-4">
+        <h2> Задание 3: Построй предложение</h2>
+        <p style="text-align: center;">Выбери по одному слову из каждой группы</p>
+        
+        <div class="task-container">
+            <div class="task-emoji-circle" id="task3-emoji">
+                <span class="emoji-3d-large">🍎</span>
+            </div>
+            <button class="btn-audio" onclick="speakTask3Correct()"></button>
+            
+            <div class="build-sentence-container">
+                <div class="word-group">
+                    <div class="word-group-label">Выбери местоимение и глагол:</div>
+                    <div class="word-options" id="task3-group1"></div>
+                </div>
+                
+                <div class="word-group">
+                    <div class="word-group-label">Выбери существительное:</div>
+                    <div class="word-options" id="task3-group2"></div>
+                </div>
+            </div>
+            
+            <div class="feedback-text" id="task3-feedback"></div>
+            <button class="btn btn-primary" id="task3-check-btn" onclick="checkTask3()">Проверить ✓</button>
+        </div>
+        
+        <button class="btn btn-primary" id="task3-next-btn" style="display: none;" onclick="nextTask3()">Следующее ➡️</button>
+    </div>
+
+    <!-- Экран 5: Задание 4 - How many -->
+    <div class="screen" id="screen-5">
+        <h2> Задание 4: How many are there?</h2>
+        <p style="text-align: center;">Посчитай и выбери правильный ответ</p>
+        
+        <div class="task-container">
+            <div class="number-display" id="task4-number">16</div>
+            <div class="task-emoji-circle" id="task4-emoji">
+                <span class="emoji-3d-large">📖</span>
+            </div>
+            <button class="btn-audio" onclick="speakTask4Question()">🔊</button>
+            <div class="question-text" id="task4-question">How many books are there?</div>
+            
+            <div class="options-grid three-col" id="task4-options"></div>
+            
+            <div class="feedback-text" id="task4-feedback"></div>
+        </div>
+        
+        <button class="btn btn-primary" id="task4-next-btn" style="display: none;" onclick="nextTask4()">Следующее ➡️</button>
+    </div>
+
+    <!-- Экран 6: Результаты -->
+    <div class="screen" id="screen-6">
+        <div class="results-container">
+            <span class="mascot"></span>
+            <h1>Часть 2 завершена!</h1>
+            <div class="score-big" id="final-score">0%</div>
+            <div class="motivation-msg" id="motivation-msg"></div>
+            
+            <table class="results-table">
+                <thead>
+                    <tr>
+                        <th>Задание</th>
+                        <th>Результат</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>🎯 Задание 1: Выбери ответ</td><td id="res-task1">0 / 6</td></tr>
+                    <tr><td>🎯 Задание 2: Выбери ответ</td><td id="res-task2">0 / 7</td></tr>
+                    <tr><td>🏗 Задание 3: Построй предложение</td><td id="res-task3">0 / 6</td></tr>
+                    <tr><td> Задание 4: How many?</td><td id="res-task4">0 / 6</td></tr>
+                    <tr><td><strong>ИТОГО</strong></td><td id="res-total"><strong>0 / 25</strong></td></tr>
+                </tbody>
+            </table>
+
+            <button class="btn btn-primary" onclick="resetLesson()">🔄 Начать заново</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // ===== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ =====
+    let currentScreen = 1;
+    const totalScreens = 6;
+    
+    let scores = { task1: 0, task2: 0, task3: 0, task4: 0 };
+    const maxScores = { task1: 6, task2: 7, task3: 6, task4: 6 };
+
+    // Задание 1: Выбери правильный ответ (с картинками)
+    const task1Data = [
+        { emoji: '🎒', question: 'What is it?', options: ["It's a pen.", "It's a pencil case.", "It's a school bag."], correct: 2, audio: "What is it? It's a school bag." },
+        { emoji: '📕', question: 'What colour is it?', options: ["It's red.", "It's blue.", "It's green."], correct: 0, audio: "What colour is it? It's red." },
+        { emoji: '😊', question: 'How are you?', options: ["I'm seven.", "I'm fine.", "It's blue."], correct: 1, audio: "How are you? I'm fine." },
+        { emoji: '✏️✏️', question: 'What are they?', options: ["It's a pencil.", "They are orange.", "They are pencils."], correct: 2, audio: "What are they? They are pencils." },
+        { emoji: '🖊️', question: 'What is it?', options: ["It's a pen.", "They are pens.", "It's blue."], correct: 0, audio: "What is it? It's a pen." },
+        { emoji: '📖📖', question: 'How many books are there?', options: ["They are green.", "There are two books.", "They are books."], correct: 1, audio: "How many books are there? There are two books." }
+    ];
+
+    // Задание 2: Выбери правильный ответ (2 варианта)
+    // ИСПРАВЛЕНО: используется correctAnswer/wrongAnswer вместо a/b/correct
+    const task2Data = [
+        { 
+            question: 'How are you?', 
+            correctAnswer: "I'm fine. Thank you.", 
+            wrongAnswer: "I am nine.", 
+            audio: "How are you? I'm fine. Thank you." 
+        },
+        { 
+            question: 'What is it?', 
+            correctAnswer: "It's a ruler.", 
+            wrongAnswer: "They are rulers.", 
+            audio: "What is it? It's a ruler." 
+        },
+        { 
+            question: 'What are they?', 
+            correctAnswer: "They are books.", 
+            wrongAnswer: "It's a book.", 
+            audio: "What are they? They are books." 
+        },
+        { 
+            question: 'How many are there?', 
+            correctAnswer: "There are three books.", 
+            wrongAnswer: "They are books.", 
+            audio: "How many are there? There are three books." 
+        },
+        { 
+            question: "What's your name?", 
+            correctAnswer: "My name is Emma.", 
+            wrongAnswer: "His name is Tom.", 
+            audio: "What's your name? My name is Emma." 
+        },
+        { 
+            question: 'What is it?', 
+            correctAnswer: "It's a book.", 
+            wrongAnswer: "They are books.", 
+            audio: "What is it? It's a book." 
+        },
+        { 
+            question: 'How old are you?', 
+            correctAnswer: "I'm six.", 
+            wrongAnswer: "I'm happy.", 
+            audio: "How old are you? I'm six." 
+        }
+    ];
+
+    // Задание 3: Build Sentence
+    // ИСПРАВЛЕНО: emoji для school bags теперь 🎒🎒 (два рюкзака)
+    const task3Data = [
+        { emoji: '🍎', group1: ["It is", "They are"], group2: ["an apple", "apples"], correct1: 0, correct2: 0, audio: "It is an apple." },
+        { emoji: '📖📖', group1: ["It is", "They are"], group2: ["a book", "books"], correct1: 1, correct2: 1, audio: "They are books." },
+        { emoji: '👝', group1: ["It is", "They are"], group2: ["a pencil case", "pencil cases"], correct1: 0, correct2: 0, audio: "It is a pencil case." },
+        { emoji: '🖊️', group1: ["It is", "They are"], group2: ["a pen", "pens"], correct1: 0, correct2: 0, audio: "It is a pen." },
+        { emoji: '✏️', group1: ["It is", "They are"], group2: ["a pencil", "pencils"], correct1: 0, correct2: 0, audio: "It is a pencil." },
+        { emoji: '🎒🎒', group1: ["It is", "They are"], group2: ["a school bag", "school bags"], correct1: 1, correct2: 1, audio: "They are school bags." }
+    ];
+
+    // Задание 4: How many
+    const task4Data = [
+        { number: 16, emoji: '📖', question: 'How many books are there?', options: ["six books", "sixteen books", "twenty books"], correct: 1, audio: "How many books are there? Sixteen books." },
+        { number: 20, emoji: '🍊', question: 'How many oranges are there?', options: ["twenty oranges", "two oranges", "twelve oranges"], correct: 0, audio: "How many oranges are there? Twenty oranges." },
+        { number: 13, emoji: '📏', question: 'How many rulers are there?', options: ["three rulers", "twenty three rulers", "thirteen rulers"], correct: 2, audio: "How many rulers are there? Thirteen rulers." },
+        { number: 5, emoji: '🎒', question: 'How many school bags are there?', options: ["five school bags", "four school bags", "fifteen school bags"], correct: 0, audio: "How many school bags are there? Five school bags." },
+        { number: 18, emoji: '🍌', question: 'How many bananas are there?', options: ["eighteen bananas", "seventeen bananas", "eight bananas"], correct: 0, audio: "How many bananas are there? Eighteen bananas." },
+        { number: 11, emoji: '🖊️', question: 'How many pens are there?', options: ["eighteen pens", "eleven pens", "one pen"], correct: 1, audio: "How many pens are there? Eleven pens." }
+    ];
+
+    // Состояния заданий
+    let currentTask1 = 0;
+    let currentTask2 = 0;
+    let currentTask3 = 0;
+    let currentTask4 = 0;
+    
+    let task3Selection = { group1: null, group2: null };
+    let currentTask2Item = null;
+
+    // ===== УПРАВЛЕНИЕ =====
+    function updateProgress() {
+        let progress = 0;
+        
+        if (currentScreen === 1) progress = 0;
+        else if (currentScreen === 2) progress = 20 + (currentTask1 / 6) * 15;
+        else if (currentScreen === 3) progress = 35 + (currentTask2 / 7) * 20;
+        else if (currentScreen === 4) progress = 55 + (currentTask3 / 6) * 20;
+        else if (currentScreen === 5) progress = 75 + (currentTask4 / 6) * 20;
+        else if (currentScreen === 6) progress = 100;
+        
+        document.getElementById('progressBar').style.width = progress + '%';
+    }
+
+    function nextScreen(n) {
+        document.getElementById(`screen-${currentScreen}`).classList.remove('active');
+        currentScreen = n;
+        document.getElementById(`screen-${currentScreen}`).classList.add('active');
+        updateProgress();
+        
+        if (n === 2) initTask1();
+        if (n === 3) initTask2();
+        if (n === 4) initTask3();
+        if (n === 5) initTask4();
+        if (n === 6) displayResults();
+        
+        window.scrollTo(0, 0);
+    }
+
+    // ===== ОЗВУЧКА =====
+    function speak(text) {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.85;
+            window.speechSynthesis.speak(utterance);
+        }
+    }
+
+    function speakTask1Question() {
+        if (task1Data.length > 0 && currentTask1 < task1Data.length) {
+            speak(task1Data[currentTask1].question);
+        }
+    }
+
+    function speakTask2Question() {
+        if (currentTask2Item) {
+            speak(currentTask2Item.question);
+        }
+    }
+
+    function speakTask3Correct() {
+        if (task3Data.length > 0 && currentTask3 < task3Data.length) {
+            speak(task3Data[currentTask3].audio);
+        }
+    }
+
+    function speakTask4Question() {
+        if (task4Data.length > 0 && currentTask4 < task4Data.length) {
+            speak(task4Data[currentTask4].question);
+        }
+    }
+
+    // ===== ЗАДАНИЕ 1 =====
+    function initTask1() {
+        currentTask1 = 0;
+        scores.task1 = 0;
+        loadTask1();
+    }
+
+    function loadTask1() {
+        if (currentTask1 >= task1Data.length) {
+            document.getElementById('task1-feedback').textContent = 'Все задания выполнены! 🎉';
+            document.getElementById('task1-feedback').className = 'feedback-text feedback-correct';
+            document.getElementById('task1-next-btn').style.display = 'none';
+            setTimeout(() => nextScreen(3), 1500);
+            return;
+        }
+
+        const item = task1Data[currentTask1];
+        document.getElementById('task1-emoji').innerHTML = `<span class="emoji-3d-large">${item.emoji}</span>`;
+        document.getElementById('task1-question').textContent = item.question;
+        document.getElementById('task1-feedback').textContent = '';
+        document.getElementById('task1-next-btn').style.display = 'none';
+
+        const container = document.getElementById('task1-options');
+        container.innerHTML = '';
+
+        item.options.forEach((opt, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'btn-option';
+            btn.textContent = opt;
+            btn.onclick = () => checkTask1(btn, idx, item);
+            container.appendChild(btn);
+        });
+        
+        updateProgress();
+    }
+
+    function checkTask1(btn, selectedIndex, item) {
+        const feedback = document.getElementById('task1-feedback');
+        const allBtns = document.querySelectorAll('#task1-options .btn-option');
+        allBtns.forEach(b => b.disabled = true);
+
+        if (selectedIndex === item.correct) {
+            btn.classList.add('correct');
+            feedback.textContent = 'Правильно! 🌟';
+            feedback.className = 'feedback-text feedback-correct';
+            speak(item.audio);
+            scores.task1++;
+        } else {
+            btn.classList.add('wrong');
+            allBtns[item.correct].classList.add('correct');
+            feedback.textContent = `Правильно: ${item.options[item.correct]}`;
+            feedback.className = 'feedback-text feedback-wrong';
+            speak(item.audio);
+        }
+        document.getElementById('task1-next-btn').style.display = 'block';
+        updateProgress();
+    }
+
+    function nextTask1() { currentTask1++; loadTask1(); }
+
+    // ===== ЗАДАНИЕ 2 (ИСПРАВЛЕНО) =====
+    function initTask2() {
+        currentTask2 = 0;
+        scores.task2 = 0;
+        loadTask2();
+    }
+
+    function loadTask2() {
+        if (currentTask2 >= task2Data.length) {
+            document.getElementById('task2-feedback').textContent = 'Все задания выполнены! ';
+            document.getElementById('task2-feedback').className = 'feedback-text feedback-correct';
+            document.getElementById('task2-next-btn').style.display = 'none';
+            setTimeout(() => nextScreen(4), 1500);
+            return;
+        }
+
+        const item = task2Data[currentTask2];
+        document.getElementById('task2-question').textContent = item.question;
+        document.getElementById('task2-feedback').textContent = '';
+        document.getElementById('task2-next-btn').style.display = 'none';
+
+        const btnA = document.getElementById('task2-btn-a');
+        const btnB = document.getElementById('task2-btn-b');
+        
+        // Случайное распределение с использованием dataset.correct
+        const isASwapped = Math.random() > 0.5;
+        if (isASwapped) {
+            btnA.textContent = item.wrongAnswer;
+            btnB.textContent = item.correctAnswer;
+            btnA.dataset.correct = 'false';
+            btnB.dataset.correct = 'true';
+        } else {
+            btnA.textContent = item.correctAnswer;
+            btnB.textContent = item.wrongAnswer;
+            btnA.dataset.correct = 'true';
+            btnB.dataset.correct = 'false';
+        }
+        
+        btnA.classList.remove('correct', 'wrong');
+        btnB.classList.remove('correct', 'wrong');
+        btnA.disabled = false;
+        btnB.disabled = false;
+        
+        // Сохраняем текущий item для проверки
+        currentTask2Item = item;
+        
+        setTimeout(() => speak(item.question), 300);
+        updateProgress();
+    }
+
+    function checkTask2(selected) {
+        const item = currentTask2Item;
+        const feedback = document.getElementById('task2-feedback');
+        const btnA = document.getElementById('task2-btn-a');
+        const btnB = document.getElementById('task2-btn-b');
+        
+        btnA.disabled = true;
+        btnB.disabled = true;
+
+        const selectedBtn = selected === 'a' ? btnA : btnB;
+        const otherBtn = selected === 'a' ? btnB : btnA;
+        const isCorrect = selectedBtn.dataset.correct === 'true';
+
+        if (isCorrect) {
+            selectedBtn.classList.add('correct');
+            feedback.textContent = 'Правильно! 🌟';
+            feedback.className = 'feedback-text feedback-correct';
+            speak(item.audio);
+            scores.task2++;
+        } else {
+            selectedBtn.classList.add('wrong');
+            otherBtn.classList.add('correct');
+            feedback.textContent = `Правильно: ${otherBtn.textContent}`;
+            feedback.className = 'feedback-text feedback-wrong';
+            speak(item.audio);
+        }
+        document.getElementById('task2-next-btn').style.display = 'block';
+        updateProgress();
+    }
+
+    function nextTask2() { currentTask2++; loadTask2(); }
+
+    // ===== ЗАДАНИЕ 3 =====
+    function initTask3() {
+        currentTask3 = 0;
+        scores.task3 = 0;
+        loadTask3();
+    }
+
+    function loadTask3() {
+        if (currentTask3 >= task3Data.length) {
+            document.getElementById('task3-feedback').textContent = 'Все задания выполнены! 🎉';
+            document.getElementById('task3-feedback').className = 'feedback-text feedback-correct';
+            document.getElementById('task3-next-btn').style.display = 'none';
+            setTimeout(() => nextScreen(5), 1500);
+            return;
+        }
+
+        const item = task3Data[currentTask3];
+        document.getElementById('task3-emoji').innerHTML = `<span class="emoji-3d-large">${item.emoji}</span>`;
+        document.getElementById('task3-feedback').textContent = '';
+        document.getElementById('task3-next-btn').style.display = 'none';
+        document.getElementById('task3-check-btn').style.display = 'block';
+        
+        task3Selection = { group1: null, group2: null };
+        
+        // Группа 1: местоимение + глагол
+        const group1Container = document.getElementById('task3-group1');
+        group1Container.innerHTML = '';
+        item.group1.forEach((opt, idx) => {
+            const div = document.createElement('div');
+            div.className = 'word-option';
+            div.textContent = opt;
+            div.onclick = () => selectTask3Group1(div, idx);
+            group1Container.appendChild(div);
+        });
+        
+        // Группа 2: существительное
+        const group2Container = document.getElementById('task3-group2');
+        group2Container.innerHTML = '';
+        item.group2.forEach((opt, idx) => {
+            const div = document.createElement('div');
+            div.className = 'word-option';
+            div.textContent = opt;
+            div.onclick = () => selectTask3Group2(div, idx);
+            group2Container.appendChild(div);
+        });
+        
+        updateProgress();
+    }
+
+    function selectTask3Group1(div, idx) {
+        const container = document.getElementById('task3-group1');
+        container.querySelectorAll('.word-option').forEach(el => el.classList.remove('selected'));
+        div.classList.add('selected');
+        task3Selection.group1 = idx;
+    }
+
+    function selectTask3Group2(div, idx) {
+        const container = document.getElementById('task3-group2');
+        container.querySelectorAll('.word-option').forEach(el => el.classList.remove('selected'));
+        div.classList.add('selected');
+        task3Selection.group2 = idx;
+    }
+
+    function checkTask3() {
+        const item = task3Data[currentTask3];
+        const feedback = document.getElementById('task3-feedback');
+        
+        if (task3Selection.group1 === null || task3Selection.group2 === null) {
+            feedback.textContent = 'Выбери слово из каждой группы! 👆';
+            feedback.className = 'feedback-text feedback-wrong';
+            return;
+        }
+        
+        document.getElementById('task3-check-btn').style.display = 'none';
+        
+        if (task3Selection.group1 === item.correct1 && task3Selection.group2 === item.correct2) {
+            feedback.textContent = 'Правильно! 🌟';
+            feedback.className = 'feedback-text feedback-correct';
+            speak(item.audio);
+            scores.task3++;
+        } else {
+            const correctSentence = `${item.group1[item.correct1]} ${item.group2[item.correct2]}.`;
+            feedback.textContent = `Правильно: ${correctSentence}`;
+            feedback.className = 'feedback-text feedback-wrong';
+            speak(item.audio);
+        }
+        document.getElementById('task3-next-btn').style.display = 'block';
+        updateProgress();
+    }
+
+    function nextTask3() { currentTask3++; loadTask3(); }
+
+    // ===== ЗАДАНИЕ 4 =====
+    function initTask4() {
+        currentTask4 = 0;
+        scores.task4 = 0;
+        loadTask4();
+    }
+
+    function loadTask4() {
+        if (currentTask4 >= task4Data.length) {
+            document.getElementById('task4-feedback').textContent = 'Все задания выполнены! 🎉';
+            document.getElementById('task4-feedback').className = 'feedback-text feedback-correct';
+            document.getElementById('task4-next-btn').style.display = 'none';
+            setTimeout(() => nextScreen(6), 1500);
+            return;
+        }
+
+        const item = task4Data[currentTask4];
+        document.getElementById('task4-number').textContent = item.number;
+        document.getElementById('task4-emoji').innerHTML = `<span class="emoji-3d-large">${item.emoji}</span>`;
+        document.getElementById('task4-question').textContent = item.question;
+        document.getElementById('task4-feedback').textContent = '';
+        document.getElementById('task4-next-btn').style.display = 'none';
+
+        const container = document.getElementById('task4-options');
+        container.innerHTML = '';
+
+        item.options.forEach((opt, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'btn-option';
+            btn.textContent = opt;
+            btn.onclick = () => checkTask4(btn, idx, item);
+            container.appendChild(btn);
+        });
+        
+        setTimeout(() => speak(item.question), 300);
+        updateProgress();
+    }
+
+    function checkTask4(btn, selectedIndex, item) {
+        const feedback = document.getElementById('task4-feedback');
+        const allBtns = document.querySelectorAll('#task4-options .btn-option');
+        allBtns.forEach(b => b.disabled = true);
+
+        if (selectedIndex === item.correct) {
+            btn.classList.add('correct');
+            feedback.textContent = 'Правильно! 🌟';
+            feedback.className = 'feedback-text feedback-correct';
+            speak(item.audio);
+            scores.task4++;
+        } else {
+            btn.classList.add('wrong');
+            allBtns[item.correct].classList.add('correct');
+            feedback.textContent = `Правильно: ${item.options[item.correct]}`;
+            feedback.className = 'feedback-text feedback-wrong';
+            speak(item.audio);
+        }
+        document.getElementById('task4-next-btn').style.display = 'block';
+        updateProgress();
+    }
+
+    function nextTask4() { currentTask4++; loadTask4(); }
+
+    // ===== РЕЗУЛЬТАТЫ =====
+    function displayResults() {
+        const totalCorrect = scores.task1 + scores.task2 + scores.task3 + scores.task4;
+        const totalMax = maxScores.task1 + maxScores.task2 + maxScores.task3 + maxScores.task4;
+        const percent = Math.round((totalCorrect / totalMax) * 100);
+        
+        document.getElementById('final-score').textContent = percent + '%';
+        document.getElementById('res-task1').textContent = `${scores.task1} / ${maxScores.task1}`;
+        document.getElementById('res-task2').textContent = `${scores.task2} / ${maxScores.task2}`;
+        document.getElementById('res-task3').textContent = `${scores.task3} / ${maxScores.task3}`;
+        document.getElementById('res-task4').textContent = `${scores.task4} / ${maxScores.task4}`;
+        document.getElementById('res-total').innerHTML = `<strong>${totalCorrect} / ${totalMax}</strong>`;
+        
+        const msgEl = document.getElementById('motivation-msg');
+        if (percent >= 90) {
+            msgEl.textContent = 'Wow! Ты супер-звезда! 🌟🌟';
+        } else if (percent >= 70) {
+            msgEl.textContent = 'Отличная работа! Так держать! 👍👍';
+        } else if (percent >= 50) {
+            msgEl.textContent = 'Хорошо! Но можно лучше! 💪';
+        } else {
+            msgEl.textContent = 'Не сдавайся! Попробуй ещё раз! 🌱';
+        }
+    }
+
+    function resetLesson() {
+        currentScreen = 1;
+        scores = { task1: 0, task2: 0, task3: 0, task4: 0 };
+        currentTask1 = 0;
+        currentTask2 = 0;
+        currentTask3 = 0;
+        currentTask4 = 0;
+        currentTask2Item = null;
+        
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById('screen-1').classList.add('active');
+        updateProgress();
+        
+        window.scrollTo(0, 0);
+    }
+
+    // Инициализация
+    updateProgress();
+</script>
+
+</body>
+</html>
